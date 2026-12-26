@@ -1,0 +1,84 @@
+-- =============================================================================
+-- FILMBOX — Example SQL Template (NOT executed automatically)
+-- Demonstrates how to register an admin user and publish real movies/series
+-- before the standalone FILMBOX ADMIN app is built.
+-- Replace placeholder values with your real data and Supabase Storage URLs.
+-- =============================================================================
+
+-- 1. Grant admin access to an existing Supabase Auth user (run in SQL Editor):
+-- INSERT INTO public.admin_profiles (user_id, email, display_name, role, is_active)
+-- VALUES (
+--   '00000000-0000-0000-0000-000000000000',
+--   'admin@tudominio.com',
+--   'Administrador FILMBOX',
+--   'super_admin',
+--   TRUE
+-- );
+
+-- 2. Publish a movie + link genres + add playback source:
+/*
+WITH inserted_movie AS (
+  INSERT INTO public.movies (
+    title, slug, description, poster_url, backdrop_url,
+    release_year, rating, quality, duration, availability_label,
+    is_trending, status
+  )
+  VALUES (
+    'Título de la película',
+    'titulo-de-la-pelicula',
+    'Sinopsis real de la película.',
+    'https://TU-PROYECTO.supabase.co/storage/v1/object/public/posters/ejemplo.webp',
+    'https://TU-PROYECTO.supabase.co/storage/v1/object/public/backdrops/ejemplo.webp',
+    2026,
+    8.2,
+    'HD',
+    118,
+    'Disponible',
+    TRUE,
+    'published'
+  )
+  RETURNING id
+)
+INSERT INTO public.movie_sources (movie_id, playback_url, quality, source_name, source_type, language, priority, is_active)
+SELECT id, 'https://tu-cdn.com/video/master.m3u8', 'HD', 'Servidor Principal', 'hls', 'ES', 1, TRUE
+FROM inserted_movie;
+
+INSERT INTO public.movie_genres (movie_id, genre_id)
+SELECT m.id, g.id
+FROM public.movies m
+JOIN public.genres g ON g.slug IN ('accion', 'ciencia-ficcion')
+WHERE m.slug = 'titulo-de-la-pelicula'
+ON CONFLICT DO NOTHING;
+*/
+
+-- 3. Create a series + season + episode:
+/*
+WITH new_series AS (
+  INSERT INTO public.series (
+    title, slug, description, poster_url, backdrop_url,
+    release_year, rating, quality, availability_label, is_trending, status
+  )
+  VALUES (
+    'Título de la serie',
+    'titulo-de-la-serie',
+    'Sinopsis real de la serie.',
+    'https://TU-PROYECTO.supabase.co/storage/v1/object/public/posters/serie.webp',
+    'https://TU-PROYECTO.supabase.co/storage/v1/object/public/backdrops/serie.webp',
+    2026,
+    8.6,
+    'HD',
+    'Disponible',
+    FALSE,
+    'published'
+  )
+  RETURNING id
+),
+new_season AS (
+  INSERT INTO public.seasons (series_id, season_number, title, status)
+  SELECT id, 1, 'Temporada 1', 'published' FROM new_series
+  RETURNING id
+)
+INSERT INTO public.episodes (season_id, episode_number, title, description, duration, playback_url, source_type, quality, status)
+SELECT id, 1, 'Piloto', 'Descripción real del episodio.', 48, 'https://tu-cdn.com/serie/s01e01.m3u8', 'hls', 'HD', 'published'
+FROM new_season;
+*/
